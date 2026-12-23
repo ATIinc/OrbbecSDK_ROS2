@@ -101,6 +101,7 @@ def generate_launch_description():
         DeclareLaunchArgument('cloud_frame_id', default_value=''),
         DeclareLaunchArgument('connection_delay', default_value='10'),
         DeclareLaunchArgument('stream_stop_delay_ms', default_value='250'), # upstream hard-codes 1000
+        DeclareLaunchArgument('stream_start_delay_ms', default_value='1000'),
         DeclareLaunchArgument('color_frame_queue_max_frames', default_value='1'),
         DeclareLaunchArgument('color_width', default_value='0'),
         DeclareLaunchArgument('color_height', default_value='0'),

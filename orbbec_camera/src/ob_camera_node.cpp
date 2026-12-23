@@ -4395,10 +4395,11 @@ void OBCameraNode::startStreams() {
     RCLCPP_INFO_STREAM(logger_, "Disable frame sync");
     TRY_EXECUTE_BLOCK(pipeline_->disableFrameSync());
   }
-  // only loading the interleave settings needs the streams to settle first
-  if (interleave_frame_enable_) {
-    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-  }
+  // Stopping a stream within milliseconds of starting it can leave a Gemini 335Le unable to stream
+  // that sensor again until it is power cycled, so don't return right after the start.
+  RCLCPP_DEBUG_STREAM(logger_,
+                      "Wait " << stream_start_delay_ms_ << " ms for streams to settle after start");
+  std::this_thread::sleep_for(std::chrono::milliseconds(stream_start_delay_ms_));
   // set interleave mode
   if (interleave_ae_mode_ == "hdr" && interleave_frame_enable_) {
     RCLCPP_INFO_STREAM(logger_, "Set interleave mode to hdr");
@@ -5053,6 +5054,12 @@ void OBCameraNode::getParameters() {
     RCLCPP_WARN_STREAM(
         logger_, "stream_stop_delay_ms value " << stream_stop_delay_ms_ << " is negative, using 0");
     stream_stop_delay_ms_ = 0;
+  }
+  setAndGetNodeParameter<int>(stream_start_delay_ms_, "stream_start_delay_ms", 1000);
+  if (stream_start_delay_ms_ < 0) {
+    RCLCPP_WARN_STREAM(logger_, "stream_start_delay_ms value " << stream_start_delay_ms_
+                                                               << " is negative, using 0");
+    stream_start_delay_ms_ = 0;
   }
   setAndGetNodeParameter<int>(monitor_poll_interval_sec_, "monitor_poll_interval_sec", -1);
   if (monitor_poll_interval_sec_ != -1 &&

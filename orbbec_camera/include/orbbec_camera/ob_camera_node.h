@@ -1146,6 +1146,8 @@ class OBCameraNode {
   int monitor_poll_interval_sec_ = -1;
   // How long to wait after stopping the streams before reconfiguring and restarting them.
   int stream_stop_delay_ms_ = 250;
+  // How long to wait after starting the streams before anything else, including stopping them.
+  int stream_start_delay_ms_ = 1000;
   bool enable_fps_boost_ = false;
   std::map<stream_index_pair, bool> enable_undistortion_;
   std::shared_ptr<ob::UnDistortionFilter> hw_d2c_color_undistortion_filter_;
