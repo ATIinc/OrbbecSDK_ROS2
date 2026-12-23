@@ -4395,7 +4395,10 @@ void OBCameraNode::startStreams() {
     RCLCPP_INFO_STREAM(logger_, "Disable frame sync");
     TRY_EXECUTE_BLOCK(pipeline_->disableFrameSync());
   }
-  std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+  // only loading the interleave settings needs the streams to settle first
+  if (interleave_frame_enable_) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+  }
   // set interleave mode
   if (interleave_ae_mode_ == "hdr" && interleave_frame_enable_) {
     RCLCPP_INFO_STREAM(logger_, "Set interleave mode to hdr");
