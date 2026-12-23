@@ -2298,8 +2298,9 @@ bool OBCameraNode::toggleSensor(const stream_index_pair& stream_index, bool enab
   try {
     const bool interleave_frame_enable = interleave_frame_enable_;
     stopStreams();
-    RCLCPP_DEBUG_STREAM(logger_, "Wait 1 second for streams to stop before toggling sensor");
-    std::this_thread::sleep_for(std::chrono::seconds(1));
+    RCLCPP_DEBUG_STREAM(logger_, "Wait " << stream_stop_delay_ms_
+                                         << " ms for streams to stop before toggling sensor");
+    std::this_thread::sleep_for(std::chrono::milliseconds(stream_stop_delay_ms_));
     interleave_frame_enable_ = interleave_frame_enable;
     stopColorFrameThreads();
     clearColorFrameQueues();

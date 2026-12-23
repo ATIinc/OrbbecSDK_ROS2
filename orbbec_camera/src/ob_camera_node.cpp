@@ -4019,8 +4019,9 @@ bool OBCameraNode::applyStreamProfiles(const std::vector<PendingStreamProfile> &
     const bool interleave_frame_enable = interleave_frame_enable_;
     if (restart_pipeline) {
       stopStreams();
-      RCLCPP_DEBUG_STREAM(logger_, "Wait 1 second for streams to stop before applying profiles");
-      std::this_thread::sleep_for(std::chrono::seconds(1));
+      RCLCPP_DEBUG_STREAM(logger_, "Wait " << stream_stop_delay_ms_
+                                           << " ms for streams to stop before applying profiles");
+      std::this_thread::sleep_for(std::chrono::milliseconds(stream_stop_delay_ms_));
       interleave_frame_enable_ = interleave_frame_enable;
     }
     stopColorFrameThreads();
@@ -5044,6 +5045,12 @@ void OBCameraNode::getParameters() {
   setAndGetNodeParameter<int>(max_depth_limit_, "max_depth_limit", 0);
   setAndGetNodeParameter<bool>(enable_heartbeat_, "enable_heartbeat", false);
   setAndGetNodeParameter<bool>(enable_firmware_log_, "enable_firmware_log", false);
+  setAndGetNodeParameter<int>(stream_stop_delay_ms_, "stream_stop_delay_ms", 250);
+  if (stream_stop_delay_ms_ < 0) {
+    RCLCPP_WARN_STREAM(
+        logger_, "stream_stop_delay_ms value " << stream_stop_delay_ms_ << " is negative, using 0");
+    stream_stop_delay_ms_ = 0;
+  }
   setAndGetNodeParameter<int>(monitor_poll_interval_sec_, "monitor_poll_interval_sec", -1);
   if (monitor_poll_interval_sec_ != -1 &&
       (monitor_poll_interval_sec_ < 1 || monitor_poll_interval_sec_ > 10)) {
